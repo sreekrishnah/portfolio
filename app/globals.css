@@ -1,208 +1,317 @@
-@import "tailwindcss";
+/* Scan only app/ for class names */
+@import "tailwindcss" source("./");
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme inline{
+  --font-sans: var(--font-dm-sans), sans-serif;
 }
 html{
-  scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
+  background: #152a48;
+  scrollbar-width: none; /* the running arrows show that there is more */
 }
+::-webkit-scrollbar{ display: none; }
+a, button{ cursor: pointer; }
 
-
-a{
-  cursor: pointer;
+/* Village: colours of the design, and sizes in its own unit (--u = 1% of the picture's width, as it fits the window) */
+@theme{
+  --color-navy: #152a48;
+  --color-navy-deep: #0f2140;
+  --color-coral: #f0907f;
+  --color-peach: #f3b49c;
+  --color-gold: #ffb938;
+  --color-outline: #5aa9dc;
 }
-
-li{
-  list-style: none;
+.village{
+  --u: min(1vw, 1.78vh);
+  --card: clamp(420px, 38.5vw, 760px); /* = panelWidth() in scene/journey.ts, which keeps the district beside the card */
+  background: var(--color-navy);
+  color: #fff;
 }
-
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-fira-code), monospace;
-  overflow-x: hidden;
-  scroll-behavior: smooth;
+.village :focus-visible{
+  outline: 2.5px solid #fff;
+  outline-offset: 2px;
 }
-
-section{
-  height: 100vh;
-  scroll-snap-align: center;
+.village-stage{
+  cursor: grab;
+  touch-action: pan-y; /* sideways swipes on a touch laptop turn the view, up and down still travels */
 }
-
-/* Glitch Button Animation*/
-
-.ui-btn {
-  --btn-default-bg: transparent;
-  --btn-padding: 10px 15px;
-  --btn-hover-bg: #ffffff;
-  --btn-transition: .3s;
-  --btn-letter-spacing: .1rem;
-  --btn-animation-duration: 1.2s;
-  --btn-shadow-color: #00000023;
-  --btn-shadow: 0 2px 10px 0 var(--btn-shadow-color);
-  --hover-btn-color: #0239af;
-  --font-size:14px;
-  --font-weight: 600;
-  --font-family: Menlo,Roboto Mono,monospace;
-}
-
-
-.ui-btn {
-  box-sizing: border-box;
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.ui-btn span{
-  letter-spacing: var(--btn-letter-spacing);
-  transition: var(--btn-transition);
-  box-sizing: border-box;
-  position: relative;
-  background: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.ui-btn span::before {
-  box-sizing: border-box;
+.village-stage.dragging{ cursor: grabbing !important; }
+.village-dusk{
   position: absolute;
-  top:5%;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity .7s;
+  background:
+    radial-gradient(ellipse max(560px, calc(44 * var(--u))) max(480px, calc(33 * var(--u))) at 0 0, rgb(21 42 72 / .97), rgb(21 42 72 / .88) 55%, transparent),
+    linear-gradient(180deg, rgb(21 42 72 / .6), transparent 14%);
+}
+.village-header{
+  left: max(52px, calc(5.26 * var(--u)));
+  top: max(14px, calc(2.1 * var(--u)));
+  font-size: clamp(12.2px, calc(.9 * var(--u)), 21.6px);
+}
+.village-dots{
+  left: max(12px, calc(1.5 * var(--u)));
+  top: max(52px, calc(5.2 * var(--u)));
+  height: clamp(264px, calc(20.5 * var(--u)), 420px); /* 11 stops, at least 24px each */
+}
+.village-zoom{
+  left: max(12px, calc(1.5 * var(--u)));
+  bottom: max(14px, calc(1.6 * var(--u)));
+}
+.village-glass{
+  background: linear-gradient(180deg, rgb(20 42 72 / .92), rgb(13 29 57 / .94));
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--color-peach);
+  box-shadow: 0 14px 40px rgb(8 14 32 / .5);
+}
+.village-guide{
+  position: fixed;
+  z-index: 40;
+  right: 1.1vw;
+  bottom: max(14px, 3.6vh);
+  width: clamp(252px, 16vw, 320px);
+  min-height: 104px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 12px 10px 90px;
+  border-radius: 15px;
+}
+/* the camp in the corner, behind the text */
+.village-guide::before{
   content: "";
-  background: inherit;
+  position: absolute;
+  z-index: -1;
+  right: -10px;
+  bottom: -20px;
+  width: 82px;
+  height: 73px;
+  background: url(/guide/camp.webp) center / contain no-repeat;
+  opacity: .75;
 }
-
-.ui-btn:hover span::before, .ui-btn:focus span::before {
-  animation: chitchat linear both var(--btn-animation-duration);
+.village-guide-bust{ position: absolute; left: 5px; bottom: 0; width: 78px; height: auto; }
+.village-guide-button{ display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border: 1.5px solid var(--color-coral); border-radius: 99px; background-color: rgb(15 33 64 / .7); font-size: 10.8px; font-weight: 600; line-height: 15px; transition: background-color .2s; }
+.village-guide-button.talk{ background-color: var(--color-coral); color: var(--color-navy-deep); }
+.village-guide-button:hover{ border-color: var(--color-peach); }
+.village-guide-button.talk:hover{ background-color: var(--color-peach); }
+.village-guide-face{
+  position: relative;
+  flex-shrink: 0;
+  width: max(4.8em, 60px);
+  height: max(4.8em, 60px);
+  border-radius: 50%;
+  border: 2px solid var(--color-peach);
+  background: linear-gradient(#35609c, #1a3462);
 }
-
-@keyframes chitchat {
-  0% {
-    content: "#";
-  }
-
-  5% {
-    content: ".";
-  }
-
-  10% {
-    content: "^{";
-  }
-
-  15% {
-    content: "-!";
-  }
-
-  20% {
-    content: "#$_";
-  }
-
-  25% {
-    content: "№:0";
-  }
-
-  30% {
-    content: "#{+.";
-  }
-
-  35% {
-    content: "@}-?";
-  }
-
-  40% {
-    content: "?{4@%";
-  }
-
-  45% {
-    content: "=.,^!";
-  }
-
-  50% {
-    content: "?2@%";
-  }
-
-  55% {
-    content: "\;1}]";
-  }
-
-  60% {
-    content: "?{%:%";
-    right: 0;
-  }
-
-  65% {
-    content: "|{f[4";
-    right: 0;
-  }
-
-  70% {
-    content: "{4%0%";
-    right: 0;
-  }
-
-  75% {
-    content: "'1_0<";
-    right: 0;
-  }
-
-  80% {
-    content: "{0%";
-    right: 0;
-  }
-
-  85% {
-    content: "]>'";
-    right: 0;
-  }
-
-  90% {
-    content: "4";
-    right: 0;
-  }
-
-  95% {
-    content: "2";
-    right: 0;
-  }
-
-  100% {
-    content: "";
-    right: 0;
-  }
+.village-guide-face img{ display: block; width: 100%; height: 100%; border-radius: 50%; }
+.village-guide-sign{ position: absolute; right: -7px; bottom: -3px; display: flex; padding: 4px; border-radius: 50%; background: var(--color-coral); color: var(--color-navy-deep); }
+@media (prefers-reduced-motion: no-preference){
+  .village-guide[data-talk=speaking], .village-guide-face[data-talk=speaking]{ animation: village-speaking 1.1s ease-in-out infinite; }
 }
+@keyframes village-speaking{ 50%{ box-shadow: 0 0 0 5px rgb(240 144 127 / .4); } }
 
-
-@media screen and (max-width:800px) {
-
-  html{
-      scroll-snap-type:none;
-       scroll-behavior: smooth;
+/* Section card. Everything in it is sized in em, so it grows with its own width and with tall windows */
+.village-card{
+  position: fixed;
+  z-index: 40;
+  right: 1.1vw;
+  top: calc(max(14px, 1.8vh) + 46px);
+  bottom: max(14px, 3.6vh);
+  width: var(--card);
+  font-size: clamp(11.5px, max(var(--card) / 50, 1.3vh), 17px);
+}
+.village-scroller{
+  --above: 0px;
+  --below: 0px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent);
+}
+.village-scroller[data-above=true]{ --above: 2.4em; }
+.village-scroller[data-below=true]{ --below: 3.2em; }
+.village .village-scroller:focus-visible, .village .village-zoom button:focus-visible{ outline-offset: -3px; } /* these boxes cut off what is outside */
+@media (prefers-reduced-motion: no-preference){
+  .village-card, .village-guide{ animation: village-in .55s cubic-bezier(.2,.8,.2,1) both; }
+  .village-rise > *{ animation: village-rise .5s cubic-bezier(.2,.8,.2,1) .12s both; }
+  .village-rise > :nth-child(2){ animation-delay: .19s; }
+  .village-rise > :nth-child(3){ animation-delay: .26s; }
+  .village-rise > :nth-child(4){ animation-delay: .33s; }
+}
+@keyframes village-in{
+  from{ opacity: 0; translate: 40px 0; }
+}
+@keyframes village-rise{
+  from{ opacity: 0; translate: 0 14px; }
+}
+/* Two short arrows, one after the other: more below */
+.village-cue{
+  left: 50%;
+  bottom: max(12px, 2.4vh);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: .3em .7em;
+  font-size: clamp(13px, var(--u), 20px);
+  color: var(--color-peach);
+  filter: drop-shadow(0 1px 4px rgb(8 14 32 / .9));
+  transition: opacity .4s, left .6s;
+}
+.village-cue.beside-card{ left: calc((100vw - var(--card)) / 2); }
+.village-cue.in-card{ bottom: 0; padding: .1em 1em; }
+.village-cue[data-show=false]{ opacity: 0; pointer-events: none; }
+.village-cue svg{ width: 1.7em; height: 1.7em; stroke-width: 2.6; }
+.village-cue svg + svg{ margin-top: -1.1em; }
+@media (prefers-reduced-motion: no-preference){
+  .village-cue svg{ animation: village-cue 1.5s ease-in-out infinite; }
+  .village-cue svg + svg{ animation-delay: .18s; }
+}
+@keyframes village-cue{
+  0%{ opacity: 0; translate: 0 -.45em; }
+  45%{ opacity: 1; }
+  90%, 100%{ opacity: 0; translate: 0 .45em; }
+}
+/* Loading screen: painted by tools/village/loader.py. Hidden on phones and tablets, so they never fetch the picture */
+.village-loading{
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  color: #fff;
+  font-size: clamp(11px, min(1vw, 1.85vh), 26px);
+  background: #0e1f3d url(/village/loader.webp) center 42% / cover no-repeat;
+}
+.village-loading.gone{
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .8s .45s, visibility .8s .45s; /* 100% stays readable for a moment */
+}
+.village-loading-title, .village-loading-foot{
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.village-loading-title{ top: 5.5%; text-align: center; white-space: nowrap; text-shadow: 0 .1em .8em rgb(10 20 44 / .8); }
+.village-loading-sub{
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-top: .5em;
+  font-size: 1.2em;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #e6d3d3;
+}
+.village-loading-sub::before, .village-loading-sub::after{ content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--color-peach)); }
+.village-loading-sub::after{ rotate: 180deg; }
+.village-loading-foot{ top: 64%; width: min(37em, 88vw); }
+.village-loading-bar{
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-coral), var(--color-peach));
+  box-shadow: 0 0 1em rgb(240 144 127 / .6);
+  transition: width .3s ease-out;
+}
+.village-loading-step{
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 6.2em;
+  transition: opacity .4s;
+}
+.village-loading-step + .village-loading-step::before{ /* line back to the step before */
+  content: "";
+  position: absolute;
+  top: 1.75em;
+  right: 5.6em;
+  width: 3.4em;
+  height: 1.5px;
+  background: rgb(243 180 156 / .5);
+}
+.village-loading-icon{
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.6em;
+  height: 3.5em;
+  border: 1.5px solid rgb(243 180 156 / .45);
+  border-radius: 1.1em;
+  background: rgb(27 43 75 / .85);
+  color: var(--color-coral);
+}
+.village-loading-check{
+  position: absolute;
+  right: -.45em;
+  bottom: -.35em;
+  padding: .22em;
+  border-radius: 50%;
+  background: var(--color-coral);
+  color: var(--color-navy-deep);
+  scale: 0;
+  transition: scale .35s cubic-bezier(.3,1.6,.5,1);
+}
+.village-loading-step[data-state=done] .village-loading-check{ scale: 1; }
+.village-loading-step[data-state=next]{ opacity: .6; }
+.village-loading-step[data-state=now] .village-loading-icon{ animation: village-loading-now 1.6s ease-in-out infinite; }
+@keyframes village-loading-now{ 50%{ border-color: var(--color-peach); box-shadow: 0 0 1.2em rgb(240 144 127 / .45); } }
+@media (prefers-reduced-motion: reduce){ .village-loading-icon{ animation: none !important; } }
+/* Phones and tablets: a notice, no 3D. Same query as NO_VILLAGE in VillagePage.tsx */
+.village-notice{ display: none; }
+.village-notice-panel{
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 1080px;
+  padding: 40px 18px;
+  text-align: center;
+  text-shadow: 0 1px 10px rgb(8 14 32 / .55);
+  border: 1.5px solid rgb(243 180 156 / .5);
+  border-radius: 28px;
+  background: padding-box linear-gradient(180deg, #0f2140, #1b2c5a 34%, #54457f 55%, #b0708a 62%, #18294f 62.2%, #0f2140);
+}
+/* a warm aurora, and mountains on the horizon at 62% of the height */
+.village-notice-sky{ position: absolute; inset: 0; z-index: -1; }
+.village-notice-sky::before, .village-notice-sky::after{
+  content: "";
+  position: absolute;
+  right: -90px;
+  top: min(20%, 170px);
+  width: 560px;
+  height: 92px;
+  rotate: -38deg;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #f0907f 42%, #ff9d86 62%, transparent);
+  filter: blur(26px);
+  mix-blend-mode: screen;
+  opacity: .75;
+}
+.village-notice-sky::after{ width: 380px; height: 30px; right: -30px; background: linear-gradient(90deg, transparent, #ffc9b0 55%, transparent); filter: blur(14px); }
+@media (max-width: 639.98px){ /* clear of the name and the job title */
+  .village-notice-sky::before{ width: 330px; height: 56px; right: -130px; top: 34px; opacity: .6; }
+  .village-notice-sky::after{ width: 210px; height: 20px; right: -80px; top: 44px; }
+}
+.village-notice-sky svg{ position: absolute; left: 0; bottom: 37.5%; width: 100%; height: 13%; }
+.village-notice-glass{
+  background: linear-gradient(180deg, rgb(120 120 190 / .2), rgb(15 33 64 / .5));
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgb(255 255 255 / .38);
+  border-bottom-color: var(--color-outline);
+}
+a.village-notice-glass{ background: rgb(15 33 64 / .55); border-color: var(--color-outline); }
+a.village-notice-glass:hover{ border-color: var(--color-peach); }
+@media (max-width: 1023.98px), (hover: none) and (pointer: coarse){
+  .village-notice{
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(12px, 2.4vw, 28px);
   }
-
-  body{
-      width: auto;
-      overflow-x: hidden;
-  }
-
-  section{
-      height: auto;
-      scroll-snap-align: none;
-  }
-
+  .village-loading{ display: none; }
 }
