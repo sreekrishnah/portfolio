@@ -7,7 +7,7 @@ import type { ZoneId } from "../data/portfolioData";
 import type { Nav } from "./controls";
 import { clock, wave } from "./effects";
 import { FACE, boardFace } from "./boards";
-import { BAKED, BOARDS, LAYOUT, PADS, ZONES } from "./layout";
+import { BAKED, BOARDS, LAYOUT, PADS, ZONES } from "./plan";
 import type { Models } from "./models";
 
 const PINE_HEIGHT = 5; // metres, as modelled

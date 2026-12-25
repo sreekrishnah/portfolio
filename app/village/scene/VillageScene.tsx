@@ -6,7 +6,7 @@ import * as THREE from "three";
 import type { ZoneId } from "../data/portfolioData";
 import { bindNav, home, type Nav } from "./controls";
 import { lens, limits, newPose, orbit, roof, sample } from "./journey";
-import { NAVY } from "./layout";
+import { NAVY } from "./plan";
 import { loadModels, type Models } from "./models";
 import Motion from "./Motion";
 import Sky from "./Sky";

@@ -2,7 +2,7 @@
 // The living water of the plaza fountain. Heights and radii are those of fountain() in tools/village/models/plaza.py.
 import { useMemo } from "react";
 import * as THREE from "three";
-import type { V3 } from "./layout";
+import type { V3 } from "./plan";
 
 /** Radius and height of the water in the basin, the bowl and the top cup. */
 const WATER = [[1.56, 0.56], [0.88, 1.53], [0.42, 2.33]] as const;

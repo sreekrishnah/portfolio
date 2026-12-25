@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import * as THREE from "three";
 import { BUILDINGS, LAST, NATURE, PIERS, RING, STOPS, lens, limits, newPose, orbit, panelWidth, sample, stopIndex } from "./journey";
-import { BOARDS, GATE, PADS, ZONES } from "./layout";
+import { BOARDS, GATE, PADS, ZONES } from "./plan";
 
 /** Among the mountains on the horizon. */
 const inRing = (p: THREE.Vector3) => { const c = Math.hypot(p.x, p.z); return c > RING.from && c < RING.to && p.y < RING.h + 1; };
