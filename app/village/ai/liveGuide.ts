@@ -23,7 +23,7 @@ const PROBLEMS: Record<string, string> = {
 /** Starts a chat; must be called from a click, because browsers play sound only after one. Returns the function that ends it. */
 function talk({ onState, onProblem, onShow }: Hooks) {
   const audio = new AudioContext(), playing = new Set<AudioBufferSourceNode>();
-  let over = false, ready = false, next = 0, socket: WebSocket | undefined, mic: MediaStream | undefined, idle: ReturnType<typeof setTimeout> | undefined;
+  let over = false, ready = false, leaving = false, next = 0, socket: WebSocket | undefined, mic: MediaStream | undefined, idle: ReturnType<typeof setTimeout> | undefined;
 
   const end = (problem?: string) => {
     if (over) return;
@@ -36,6 +36,8 @@ function talk({ onState, onProblem, onShow }: Hooks) {
     if (problem) onProblem(PROBLEMS[problem] ?? PROBLEMS.failed);
   };
   const awake = () => { clearTimeout(idle); idle = setTimeout(() => end(), IDLE); };
+  /** The voice has gone silent: listen again, or hang up if the guide has said goodbye. Its last words may still be on the way. */
+  const leave = () => { onState("listening"); if (leaving) setTimeout(() => { if (!playing.size) end(); }, 1500); };
   const hush = () => { playing.forEach((s) => { s.onended = null; s.stop(); }); playing.clear(); next = 0; onState("listening"); };
   const say = (data: string) => {
     const raw = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)), pcm = new DataView(raw.buffer), n = raw.length >> 1;
@@ -49,7 +51,13 @@ function talk({ onState, onProblem, onShow }: Hooks) {
     next += buffer.duration;
     playing.add(source);
     onState("speaking");
-    source.onended = () => { if (over) return; playing.delete(source); awake(); if (!playing.size) onState("listening"); };
+    source.onended = () => { if (over) return; playing.delete(source); awake(); if (!playing.size) leave(); };
+  };
+
+  /** Does what the model asks for. It has these two wishes only; anything else is refused. */
+  const obey = (name: string, section = "") => {
+    if (name === "end_chat") { leaving = true; setTimeout(() => end(), 12_000); if (!playing.size) leave(); return "The chat ends now."; }
+    return name === "show_section" && onShow(section) ? "The visitor now sees this section." : "There is no such section.";
   };
 
   const run = async () => {
@@ -84,7 +92,7 @@ function talk({ onState, onProblem, onShow }: Hooks) {
       if (said?.interrupted) hush();
       if (said?.inputTranscription?.text) awake();
       for (const p of said?.modelTurn?.parts ?? []) if (p.inlineData) say(p.inlineData.data);
-      if (toolCall) send({ toolResponse: { functionResponses: (toolCall.functionCalls ?? []).map(({ id, name, args }) => ({ id, name, response: { result: name === "show_section" && onShow(args?.section ?? "") ? "The visitor now sees this section." : "There is no such section." } })) } });
+      if (toolCall) send({ toolResponse: { functionResponses: (toolCall.functionCalls ?? []).map(({ id, name, args }) => ({ id, name, response: { result: obey(name, args?.section) } })) } });
     };
   };
   onState("connecting");

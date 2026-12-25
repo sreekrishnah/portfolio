@@ -3,8 +3,8 @@ import Image from "next/image";
 import { Flame, Mic, PhoneOff } from "lucide-react";
 import type { Talk } from "../ai/liveGuide";
 
-const STATUS = { off: "", connecting: "Connecting… Your voice will be sent to Google Gemini.", listening: "I am listening…", speaking: "Speaking…" };
-const NOTE = "Starts a voice chat. It uses your microphone; your voice is sent to Google Gemini.";
+const STATUS = { off: "", connecting: "Connecting to my AI voice… What you say is sent to Google Gemini.", listening: "I am listening…", speaking: "Speaking…" };
+const NOTE = "Starts a voice chat with my AI version. It uses your microphone; your voice is sent to Google Gemini.";
 
 /** What the guide shows under its name: the state of the chat, a problem, or its normal text. */
 export const guideText = (talk: Talk, text: string) => STATUS[talk.state] || talk.problem || text;
