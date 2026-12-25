@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { clock, viewHeight } from "./effects";
-import { NAVY, rng } from "./layout";
+import { NAVY, rng } from "./plan";
 
 /** Projects a direction to the far plane: infinitely far away, so everything solid covers it. */
 const FAR_AWAY = "vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 100.0, 1.0); gl_Position = vec4(p.xy, p.w * 0.99999, p.w);";

@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { clock, dots, viewHeight, wave } from "./effects";
 import Fountain from "./Fountain";
-import { BAKED, LAYOUT, rng, type V2, type V3 } from "./layout";
+import { BAKED, LAYOUT, rng, type V2, type V3 } from "./plan";
 
 const WATER_Y = 0.04; // surface of rivers and pool, a little above the river beds of ground.py
 const FALL = { w: 3.95, h: 6.6 }; // gap and lip of waterfall() in nature.py

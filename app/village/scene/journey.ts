@@ -2,7 +2,7 @@
 // The scroll journey: overview -> gate -> through the arch -> plaza -> seven districts -> overview.
 import * as THREE from "three";
 import type { ZoneId } from "../data/portfolioData";
-import { BOARDS, CAM, DESIGN_ASPECT, GATE, LAYOUT, PADS, PLAZA, type V3 } from "./layout";
+import { BOARDS, CAM, DESIGN_ASPECT, GATE, LAYOUT, PADS, PLAZA, type V3 } from "./plan";
 
 export type Stop = ZoneId | "overview" | "gate" | "plaza" | "end";
 /** over: 1 = the whole village in view. panel: 1 = detail panel open. */

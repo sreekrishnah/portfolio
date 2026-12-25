@@ -1,7 +1,7 @@
 // Loads the baked models of public/village (made by tools/village/build.py) and turns them into unlit meshes.
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { BAKED } from "./layout";
+import { BAKED } from "./plan";
 
 export type Models = { groups: THREE.Object3D[]; parts: Record<string, THREE.Object3D>; pine: THREE.Object3D | null };
 
