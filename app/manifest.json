@@ -1,21 +1,11 @@
 {
-  "name": "Levy Forge",
-  "short_name": "LForge",
+  "name": "Sritharan Kalimuthu | Portfolio Village",
+  "short_name": "Village",
   "icons": [
-    {
-      "src": "/web-app-manifest-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/web-app-manifest-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "/favicon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/favicon-512x512.png", "sizes": "512x512", "type": "image/png" }
   ],
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#152a48",
+  "background_color": "#152a48",
   "display": "standalone"
 }

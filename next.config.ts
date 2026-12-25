@@ -1,20 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'github.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'raw.githubusercontent.com',
-      }
-    ],
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
+  // lets a production build run beside `next dev` without sharing its output folder
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  async redirects() {
+    return [{ source: "/village", destination: "/", permanent: true }];
   },
 };
 

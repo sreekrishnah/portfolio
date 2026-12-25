@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio village
 
-## Getting Started
+Interactive 3D portfolio of Sritharan Kalimuthu, built with Next.js and react-three-fiber. Scrolling flies the camera through the gate and on to
+each district; drag to look around in 360 degrees, zoom with pinch, Ctrl + scroll or the buttons. Desktop only: phones and tablets
+get a short notice and never download the 3D scene.
 
-First, run the development server:
+    npm install
+    npm run dev      # http://localhost:3000
+    npm run build && npm start
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+The guide talks through Google's Gemini Live. Put the key in `.env.local` (never in the code; git ignores this file), and in the site
+settings of the host under the same name:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    GEMINI_API_KEY=...
+    GEMINI_LIVE_MODEL=gemini-live-1   # optional
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Without a key everything else works and the guide says that it cannot talk yet. The key stays on the server: `app/api/guide` gives each
+visitor a one-time pass that must be used within 2 minutes, lasts 10 and works only for this guide.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Where | What |
+|---|---|
+| `app/village/data/portfolioData.ts` | all texts, projects, certifications and links: edit this to update the portfolio |
+| `app/village/scene/` | 3D scene, camera journey, live effects |
+| `app/village/ai/`, `app/api/guide/` | the talking guide |
+| `app/village/ui/` | cards, labels, navigation |
+| `public/village/` | baked models the site loads |
+| `public/music/` | background music, starts at the first click or key |
+| `tools/village/` | Blender scripts that make those models ([how](tools/village/README.md)); not needed to run the site |

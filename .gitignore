@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 3D pipeline (tools/village)
+/.village-work/
+__pycache__/
+
+# local notes and tools
+/.claude/
+/SESSION_HANDOVER.md
+/.next-verify/
