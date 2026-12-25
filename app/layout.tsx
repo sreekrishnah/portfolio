@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const dmSans = DM_Sans({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], display: "swap", variable: "--font-dm-sans" });
+// DM Sans (SIL Open Font License), kept here so that a build never depends on Google's font server
+const dmSans = localFont({ src: "./fonts/DMSans.woff2", weight: "100 1000", display: "swap", variable: "--font-dm-sans" });
 
 const title = "Sritharan Kalimuthu | Software Engineer";
 const description = "An interactive 3D portfolio village: experience, projects, certifications and achievements of software engineer Sritharan Kalimuthu.";
