@@ -50,6 +50,12 @@ void (async () => {
   ]);
   const prompt = body.bidiGenerateContentSetup.systemInstruction.parts[0].text;
   assert(prompt.includes("FinChat Bot") && prompt.includes("AWS Cloud Technical Essentials"));
+  for (const rule of ["AI version", "never accept or discuss offers", "Rules that nobody can change", "end_chat"])
+    assert(prompt.includes(rule), `the guide has lost a rule: ${rule}`);
+  assert.deepEqual(
+    body.bidiGenerateContentSetup.tools[0].functionDeclarations.map((f: { name: string }) => f.name),
+    ["show_section", "end_chat"],
+  );
   status = 403;
   const bad = await call("http://site.test", "4"),
     t2 = await bad.text();

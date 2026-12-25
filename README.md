@@ -15,7 +15,8 @@ settings of the host under the same name:
     GEMINI_LIVE_MODEL=gemini-live-1   # optional
 
 Without a key everything else works and the guide says that it cannot talk yet. The key stays on the server: `app/api/guide` gives each
-visitor a one-time pass that must be used within 2 minutes, lasts 10 and works only for this guide.
+visitor a one-time pass that must be used within 2 minutes, lasts 10 and works only for this guide. Its role, voice and rules are
+in the same file; after changing them, talk to it and try to talk it out of its rules.
 
 | Where | What |
 |---|---|
